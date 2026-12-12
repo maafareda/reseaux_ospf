@@ -76,3 +76,39 @@ ip dhcp pool lan2
  default-router 192.168.3.1
 end
 wr
+
+
+	R3 :
+enable
+conf t
+hostname R3
+interface s0/1/0
+ ip address 10.0.1.2 255.255.255.252
+ ip nat inside
+ no shutdown
+interface s0/0/1
+ ip address 10.0.2.2 255.255.255.252
+ clock rate 64000
+ ip nat inside
+ no shutdown
+interface s0/1/1
+ ip address 10.0.3.2 255.255.255.252
+ ip nat inside
+ no shutdown
+interface g0/0
+ ip address 203.0.113.2 255.255.255.252
+ ip nat outside
+ no shutdown
+exit
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+router ospf 1
+ router-id 4.4.4.4
+ network 10.0.1.0 0.0.0.3 area 0
+ network 10.0.2.0 0.0.0.3 area 0
+ network 10.0.3.0 0.0.0.3 area 0
+ default-information originate
+exit
+access-list 1 permit 192.168.0.0 0.0.255.255
+ip nat inside source list 1 interface g0/0 overload
+end
+wr
