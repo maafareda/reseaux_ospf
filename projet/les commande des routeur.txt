@@ -112,3 +112,34 @@ access-list 1 permit 192.168.0.0 0.0.255.255
 ip nat inside source list 1 interface g0/0 overload
 end
 wr
+
+
+
+
+
+default-information originate
+
+À mettre dans router ospf 1 sur Router3
+Router3 annonce à Router0, Router1 et Router2 : « si tu ne connais pas la destination, envoie-moi le paquet »
+Sans cette ligne, les autres routeurs ne savent pas comment aller vers l'extérieur (le Laptop0). Ils reçoivent la route O*E2 0.0.0.0/0
+Elle s'appuie sur la route ip route 0.0.0.0 0.0.0.0 203.0.113.1 de Router3, qui doit exister pour que l'annonce soit faite
+
+access-list 1 permit 192.168.0.0 0.0.255.255
+
+Crée une liste qui désigne les adresses autorisées à être traduites par le NAT
+Ici : toutes les adresses de 192.168.0.0 à 192.168.255.255, donc tes 3 LAN
+0.0.255.255 est un wildcard : les deux premiers nombres (192.168) doivent correspondre, le reste peut varier
+
+ip nat inside source list 1 interface g0/0 overload
+
+Active la traduction : les adresses de la liste 1 qui sortent par g0/0 prennent l'IP de g0/0 (203.0.113.2)
+overload permet à plusieurs machines de partager cette seule IP, en se distinguant par le numéro de port (c'est le PAT)
+
+end
+
+Quitte le mode de configuration et revient à R3#. Ce n'est pas une commande réseau, il faut ensuite taper wr pour sauvegarder
+
+En résumé
+
+Les deux premières lignes servent au routage (OSPF)
+Les deux suivantes servent au NAT, et sont facultatives dans ton TP
