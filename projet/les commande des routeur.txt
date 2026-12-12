@@ -50,3 +50,29 @@ ip dhcp pool lan1
  default-router 192.168.2.1
 end
 wr
+
+
+	R2:
+
+enable
+conf t
+hostname R2
+interface g0/0
+ ip address 192.168.3.1 255.255.255.0
+ no shutdown
+interface s0/1/1
+ ip address 10.0.3.1 255.255.255.252
+ clock rate 64000
+ no shutdown
+exit
+router ospf 1
+ router-id 3.3.3.3
+ network 192.168.3.0 0.0.0.255 area 0
+ network 10.0.3.0 0.0.0.3 area 0
+exit
+ip dhcp excluded-address 192.168.3.1 192.168.3.20
+ip dhcp pool lan2
+ network 192.168.3.0 255.255.255.0
+ default-router 192.168.3.1
+end
+wr
